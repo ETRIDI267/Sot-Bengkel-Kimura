@@ -1,197 +1,229 @@
-import React, { createContext, useContext, useState } from 'react';
-import { StorageService } from '../services/storage';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { ApiService, API_BASE_URL } from '../services/api';
 
 const DataContext = createContext(null);
 
+/**
+ * Menormalkan dan melengkapi struktur hasil SAW dari API agar kompatibel
+ * dengan tampilan audit di SawPage, RankingPage, dan ReportsPage.
+ */
+function enrichSawResult(rawData, suppliers, criteria) {
+  if (!rawData) {
+    return { isValid: false, error: 'Data perhitungan SAW belum tersedia.' };
+  }
+
+  if (rawData.isValid === false) {
+    return rawData;
+  }
+
+  const matrixX = rawData.matrixX || {};
+  const matrixR = rawData.matrixR || {};
+  const extremeValues = rawData.extremeValues || {};
+  const normalizedWeights = rawData.normalizedWeights || {};
+
+  // Hitung weightedMatrix jika backend belum menyertakannya
+  const weightedMatrix = rawData.weightedMatrix || {};
+  if (!rawData.weightedMatrix) {
+    suppliers.forEach((s) => {
+      weightedMatrix[s.id] = {};
+      criteria.forEach((c) => {
+        const r = Number(matrixR?.[s.id]?.[c.id] ?? 0);
+        const w = Number(normalizedWeights?.[c.id] ?? 0);
+        weightedMatrix[s.id][c.id] = Number((r * w).toFixed(4));
+      });
+    });
+  }
+
+  const supplierMap = new Map(suppliers.map((s) => [String(s.id), s]));
+
+  const rankedResults = (rawData.rankedResults || []).map((item) => {
+    const sId = item.supplierId;
+    const sup = supplierMap.get(String(sId));
+    const scoresByCriterion = item.scoresByCriterion || matrixX[sId] || {};
+    const normalizedByCriterion = item.normalizedByCriterion || matrixR[sId] || {};
+    const weightedByCriterion = item.weightedByCriterion || weightedMatrix[sId] || {};
+
+    return {
+      ...item,
+      contact: item.contact ?? sup?.contact ?? '-',
+      finalScore: Number(item.finalScore ?? 0),
+      scoresByCriterion,
+      normalizedByCriterion,
+      weightedByCriterion
+    };
+  });
+
+  return {
+    ...rawData,
+    isValid: rawData.isValid !== false,
+    matrixX,
+    matrixR,
+    extremeValues,
+    normalizedWeights,
+    weightedMatrix,
+    rankedResults
+  };
+}
+
 export function DataProvider({ children }) {
-  // Inisialisasi awal
-  const [suppliers, setSuppliersState] = useState(() => {
-    StorageService.initializeDefaults();
-    return StorageService.getSuppliers();
+  const [suppliers, setSuppliers] = useState([]);
+  const [criteria, setCriteria] = useState([]);
+  const [assessments, setAssessments] = useState({});
+  const [totalCriteriaWeight, setTotalCriteriaWeight] = useState(0);
+  const [isWeightsValid, setIsWeightsValid] = useState(false);
+  const [completeness, setCompleteness] = useState({
+    totalSuppliers: 0,
+    completedSuppliers: 0,
+    isFullyComplete: false
   });
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState('');
 
-  const [criteria, setCriteriaState] = useState(() => {
-    return StorageService.getCriteria();
-  });
-
-  const [assessments, setAssessmentsState] = useState(() => {
-    return StorageService.getAssessments();
-  });
-
-  const [storageMeta] = useState(() => StorageService.getStorageMeta());
-
-  // Helper untuk update state dan persistensi
-  const setSuppliers = (newSuppliers) => {
-    const updated = typeof newSuppliers === 'function' ? newSuppliers(suppliers) : newSuppliers;
-    setSuppliersState(updated);
-    StorageService.saveSuppliers(updated);
+  const storageMeta = {
+    type: 'REST API',
+    baseUrl: API_BASE_URL
   };
 
-  const setCriteria = (newCriteria) => {
-    const updated = typeof newCriteria === 'function' ? newCriteria(criteria) : newCriteria;
-    setCriteriaState(updated);
-    StorageService.saveCriteria(updated);
-  };
+  const refreshAllData = useCallback(async () => {
+    setIsLoading(true);
+    setApiError('');
+    try {
+      const [suppliersData, criteriaRes, matrixRes] = await Promise.all([
+        ApiService.suppliers.getAll(),
+        ApiService.criteria.getAll(),
+        ApiService.assessments.getMatrix()
+      ]);
 
-  const setAssessments = (newAssessments) => {
-    const updated = typeof newAssessments === 'function' ? newAssessments(assessments) : newAssessments;
-    setAssessmentsState(updated);
-    StorageService.saveAssessments(updated);
-  };
+      setSuppliers(suppliersData);
+      setCriteria(criteriaRes.criteria);
+      setTotalCriteriaWeight(criteriaRes.totalWeight);
+      setIsWeightsValid(criteriaRes.isWeightsValid);
+      setAssessments(matrixRes.matrix || {});
+      setCompleteness(
+        matrixRes.completeness || {
+          totalSuppliers: suppliersData.length,
+          completedSuppliers: 0,
+          isFullyComplete: false
+        }
+      );
+    } catch (err) {
+      setApiError(err.message || 'Gagal memuat data dari server API.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAllData();
+  }, [refreshAllData]);
 
   // ======================= CRUD SUPPLIERS =======================
-  const addSupplier = (supplierData) => {
-    const newId = `sup-${Date.now()}`;
-    const newSupplier = {
-      id: newId,
-      code: supplierData.code || `SUP-${String(suppliers.length + 1).padStart(2, '0')}`,
+  const addSupplier = async (supplierData) => {
+    const payload = {
+      code: supplierData.code?.trim(),
       name: supplierData.name.trim(),
       contact: supplierData.contact.trim(),
-      address: supplierData.address.trim(),
-      notes: supplierData.notes ? supplierData.notes.trim() : ''
+      address: supplierData.address?.trim() || '',
+      notes: supplierData.notes?.trim() || ''
     };
-
-    const updatedSuppliers = [...suppliers, newSupplier];
-    setSuppliers(updatedSuppliers);
-
-    // Inisialisasi nilai assessment default untuk supplier baru
-    const updatedAssessments = { ...assessments };
-    updatedAssessments[newId] = {};
-    criteria.forEach((crit) => {
-      updatedAssessments[newId][crit.id] = 75; // Nilai default awal
-    });
-    setAssessments(updatedAssessments);
-
-    return newSupplier;
+    const res = await ApiService.suppliers.create(payload);
+    await refreshAllData();
+    return res.data;
   };
 
-  const updateSupplier = (id, supplierData) => {
-    const updatedSuppliers = suppliers.map((s) => {
-      if (s.id === id) {
-        return {
-          ...s,
-          code: supplierData.code || s.code,
-          name: supplierData.name.trim(),
-          contact: supplierData.contact.trim(),
-          address: supplierData.address.trim(),
-          notes: supplierData.notes ? supplierData.notes.trim() : ''
-        };
-      }
-      return s;
-    });
-    setSuppliers(updatedSuppliers);
+  const updateSupplier = async (id, supplierData) => {
+    const payload = {
+      code: supplierData.code?.trim(),
+      name: supplierData.name.trim(),
+      contact: supplierData.contact.trim(),
+      address: supplierData.address?.trim() || '',
+      notes: supplierData.notes?.trim() || ''
+    };
+    await ApiService.suppliers.update(id, payload);
+    await refreshAllData();
   };
 
-  const deleteSupplier = (id) => {
-    const updatedSuppliers = suppliers.filter((s) => s.id !== id);
-    setSuppliers(updatedSuppliers);
-
-    // Bersihkan data penilaian untuk supplier yang dihapus
-    const updatedAssessments = { ...assessments };
-    delete updatedAssessments[id];
-    setAssessments(updatedAssessments);
+  const deleteSupplier = async (id) => {
+    await ApiService.suppliers.remove(id);
+    await refreshAllData();
   };
 
   // ======================= CRUD CRITERIA =======================
-  const addCriterion = (criterionData) => {
-    const newId = `crit-${Date.now()}`;
-    const newCriterion = {
-      id: newId,
-      code: criterionData.code || `C${criteria.length + 1}`,
+  const addCriterion = async (criterionData) => {
+    const payload = {
+      code: criterionData.code?.trim(),
       name: criterionData.name.trim(),
       type: criterionData.type || 'benefit',
       weight: Number(criterionData.weight) || 0,
-      description: criterionData.description ? criterionData.description.trim() : ''
+      description: criterionData.description?.trim() || ''
     };
-
-    const updatedCriteria = [...criteria, newCriterion];
-    setCriteria(updatedCriteria);
-
-    // Inisialisasi assessment untuk kriteria baru di setiap supplier
-    const updatedAssessments = { ...assessments };
-    suppliers.forEach((sup) => {
-      if (!updatedAssessments[sup.id]) {
-        updatedAssessments[sup.id] = {};
-      }
-      updatedAssessments[sup.id][newId] = 75; // Nilai default awal
-    });
-    setAssessments(updatedAssessments);
-
-    return newCriterion;
+    const res = await ApiService.criteria.create(payload);
+    await refreshAllData();
+    return res.data;
   };
 
-  const updateCriterion = (id, criterionData) => {
-    const updatedCriteria = criteria.map((c) => {
-      if (c.id === id) {
-        return {
-          ...c,
-          code: criterionData.code || c.code,
-          name: criterionData.name.trim(),
-          type: criterionData.type || c.type,
-          weight: Number(criterionData.weight) >= 0 ? Number(criterionData.weight) : c.weight,
-          description: criterionData.description ? criterionData.description.trim() : ''
-        };
-      }
-      return c;
-    });
-    setCriteria(updatedCriteria);
+  const updateCriterion = async (id, criterionData) => {
+    const payload = {
+      code: criterionData.code?.trim(),
+      name: criterionData.name.trim(),
+      type: criterionData.type || 'benefit',
+      weight: Number(criterionData.weight) || 0,
+      description: criterionData.description?.trim() || ''
+    };
+    await ApiService.criteria.update(id, payload);
+    await refreshAllData();
   };
 
-  const deleteCriterion = (id) => {
-    const updatedCriteria = criteria.filter((c) => c.id !== id);
-    setCriteria(updatedCriteria);
-
-    // Bersihkan nilai kriteria ini dari seluruh supplier
-    const updatedAssessments = { ...assessments };
-    Object.keys(updatedAssessments).forEach((supId) => {
-      if (updatedAssessments[supId] && updatedAssessments[supId][id] !== undefined) {
-        delete updatedAssessments[supId][id];
-      }
-    });
-    setAssessments(updatedAssessments);
+  const deleteCriterion = async (id) => {
+    await ApiService.criteria.remove(id);
+    await refreshAllData();
   };
 
   // ======================= BOBOT (WEIGHTS) HELPER =======================
-  const saveAllWeights = (weightsMap) => {
-    const updatedCriteria = criteria.map((c) => {
-      if (weightsMap[c.id] !== undefined) {
-        return {
-          ...c,
-          weight: Number(weightsMap[c.id]) || 0
-        };
-      }
-      return c;
-    });
-    setCriteria(updatedCriteria);
+  const saveAllWeights = async (weightsMap) => {
+    const weights = criteria.map((c) => ({
+      id: Number(c.id),
+      weight: Number(weightsMap[c.id] ?? c.weight) || 0
+    }));
+    await ApiService.criteria.bulkUpdateWeights(weights);
+    await refreshAllData();
   };
 
   // ======================= PENILAIAN (ASSESSMENTS) HELPER =======================
-  const updateAssessmentCell = (supplierId, criterionId, score) => {
-    const numericScore = score === '' ? '' : Math.max(0, Math.min(100, Number(score) || 0));
-    const updated = {
-      ...assessments,
-      [supplierId]: {
-        ...(assessments[supplierId] || {}),
-        [criterionId]: numericScore
-      }
-    };
-    setAssessments(updated);
+  const updateAssessmentCell = async (supplierId, criterionId, score) => {
+    const numericScore = Math.max(0, Math.min(100, Number(score) || 0));
+    await ApiService.assessments.updateCell(Number(supplierId), Number(criterionId), numericScore);
+    await refreshAllData();
   };
 
-  const saveMatrixAssessments = (newMatrix) => {
-    setAssessments(newMatrix);
+  const saveMatrixAssessments = async (newMatrix) => {
+    const sanitized = {};
+    Object.keys(newMatrix || {}).forEach((sId) => {
+      sanitized[sId] = {};
+      Object.keys(newMatrix[sId] || {}).forEach((cId) => {
+        const val = newMatrix[sId][cId];
+        if (val !== '' && val !== null && val !== undefined && !isNaN(Number(val))) {
+          sanitized[sId][cId] = Number(val);
+        }
+      });
+    });
+    await ApiService.assessments.saveBatch(sanitized);
+    await refreshAllData();
   };
 
-  const resetDataToDemo = () => {
-    const data = StorageService.resetToDemo();
-    setSuppliersState(data.suppliers);
-    setCriteriaState(data.criteria);
-    setAssessmentsState(data.assessments);
-  };
+  // ======================= SAW, DASHBOARD & REPORTS API =======================
+  const fetchSawCalculation = useCallback(async () => {
+    const raw = await ApiService.saw.calculate();
+    return enrichSawResult(raw, suppliers, criteria);
+  }, [suppliers, criteria]);
 
-  // Ringkasan status data
-  const totalCriteriaWeight = criteria.reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
-  const isWeightsValid = Math.abs(totalCriteriaWeight - 100) < 0.001;
+  const fetchDashboardSummary = useCallback(async () => {
+    return ApiService.dashboard.getSummary();
+  }, []);
+
+  const fetchReportsRecap = useCallback(async (filter = 'all') => {
+    return ApiService.reports.getRecap(filter);
+  }, []);
 
   // Verifikasi kelengkapan penilaian supplier
   const checkSupplierCompleteness = (supplierId) => {
@@ -203,29 +235,35 @@ export function DataProvider({ children }) {
     });
   };
 
-  const completeSuppliersCount = suppliers.filter((s) => checkSupplierCompleteness(s.id)).length;
-  const isAllAssessmentsComplete = suppliers.length > 0 && completeSuppliersCount === suppliers.length;
+  const completeSuppliersCount =
+    completeness?.completedSuppliers ??
+    suppliers.filter((s) => checkSupplierCompleteness(s.id)).length;
+  const isAllAssessmentsComplete =
+    completeness?.isFullyComplete ??
+    (suppliers.length > 0 && completeSuppliersCount === suppliers.length);
 
   const value = {
     suppliers,
-    setSuppliers,
+    criteria,
+    assessments,
+    isLoading,
+    apiError,
+    refreshAllData,
     addSupplier,
     updateSupplier,
     deleteSupplier,
-    criteria,
-    setCriteria,
     addCriterion,
     updateCriterion,
     deleteCriterion,
     saveAllWeights,
-    assessments,
-    setAssessments,
     updateAssessmentCell,
     saveMatrixAssessments,
+    fetchSawCalculation,
+    fetchDashboardSummary,
+    fetchReportsRecap,
     checkSupplierCompleteness,
     completeSuppliersCount,
     isAllAssessmentsComplete,
-    resetDataToDemo,
     storageMeta,
     totalCriteriaWeight,
     isWeightsValid

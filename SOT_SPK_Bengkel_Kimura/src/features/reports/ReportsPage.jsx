@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAppData } from '../../context/DataContext';
-import { calculateSAW } from '../../services/saw';
 import {
   IconReports,
   IconCheck,
@@ -9,31 +8,52 @@ import {
 } from '../../components/ui/Icons';
 
 export default function ReportsPage() {
-  const { suppliers, criteria, assessments } = useAppData();
+  const { suppliers, criteria, assessments, fetchReportsRecap, fetchSawCalculation } = useAppData();
 
   // Filter tampilan laporan
   const [reportFilter, setReportFilter] = useState('all'); // 'all' | 'top3'
-  const currentDate = new Date().toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+  const [recapData, setRecapData] = useState(null);
+  const [calculationResult, setCalculationResult] = useState({ isValid: false, error: 'Memuat laporan...' });
 
-  // Eksekusi kalkulasi SAW dinamis
-  const calculationResult = useMemo(() => {
-    return calculateSAW(suppliers, criteria, assessments);
-  }, [suppliers, criteria, assessments]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchReportsRecap(reportFilter), fetchSawCalculation()])
+      .then(([recap, sawRes]) => {
+        if (!active) return;
+        setRecapData(recap);
+        setCalculationResult(sawRes);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setCalculationResult({
+          isValid: false,
+          error: err.message || 'Gagal memuat rekapitulasi laporan dari server.'
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [reportFilter, fetchReportsRecap, fetchSawCalculation, suppliers, criteria, assessments]);
+
+  const currentDate =
+    recapData?.reportDate ||
+    new Date().toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  const documentNo = recapData?.documentNo || `SPK-KMR/${new Date().getFullYear()}/001`;
 
   const { isValid, error, matrixX, rankedResults } = calculationResult;
 
-  // Saring hasil berdasarkan filter
+  // Saring hasil berdasarkan filter (gunakan rankings dari recap API bila tersedia)
   const displayedRankings = useMemo(() => {
-    if (!rankedResults) return [];
+    const source = recapData?.rankings || rankedResults || [];
     if (reportFilter === 'top3') {
-      return rankedResults.slice(0, 3);
+      return source.slice(0, 3);
     }
-    return rankedResults;
-  }, [rankedResults, reportFilter]);
+    return source;
+  }, [recapData, rankedResults, reportFilter]);
 
   // Handler Cetak Browser
   const handlePrint = () => {
@@ -98,7 +118,7 @@ export default function ReportsPage() {
             </div>
           </div>
           <div className="report-meta-box">
-            <div><strong>No. Dokumen:</strong> SPK-KMR/{new Date().getFullYear()}/001</div>
+            <div><strong>No. Dokumen:</strong> {documentNo}</div>
             <div><strong>Tanggal Laporan:</strong> {currentDate}</div>
             <div><strong>Metode Evaluasi:</strong> SAW (Simple Additive Weighting)</div>
           </div>

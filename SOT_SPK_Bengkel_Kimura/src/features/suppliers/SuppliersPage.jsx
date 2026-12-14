@@ -12,10 +12,12 @@ import {
 } from '../../components/ui/Icons';
 
 export default function SuppliersPage() {
-  const { suppliers, addSupplier, updateSupplier, deleteSupplier } = useAppData();
+  const { suppliers, addSupplier, updateSupplier, deleteSupplier, isLoading, apiError } = useAppData();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // State Modal Form
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -74,7 +76,7 @@ export default function SuppliersPage() {
   };
 
   // Handler Submit Form
-  const handleSubmitForm = (e) => {
+  const handleSubmitForm = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       setFormError('Nama supplier wajib diisi.');
@@ -85,25 +87,44 @@ export default function SuppliersPage() {
       return;
     }
 
-    if (editingSupplier) {
-      updateSupplier(editingSupplier.id, formData);
-      setNotification(`Supplier "${formData.name}" berhasil diperbarui.`);
-    } else {
-      addSupplier(formData);
-      setNotification(`Supplier "${formData.name}" berhasil ditambahkan.`);
-    }
+    setIsSubmitting(true);
+    setFormError('');
+    setActionError('');
 
-    setIsFormOpen(false);
-    setTimeout(() => setNotification(''), 4000);
+    try {
+      if (editingSupplier) {
+        await updateSupplier(editingSupplier.id, formData);
+        setNotification(`Supplier "${formData.name}" berhasil diperbarui.`);
+      } else {
+        await addSupplier(formData);
+        setNotification(`Supplier "${formData.name}" berhasil ditambahkan.`);
+      }
+
+      setIsFormOpen(false);
+      setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setFormError(err.message || 'Gagal menyimpan data supplier.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Handler Eksekusi Hapus
-  const handleConfirmDelete = () => {
-    if (deleteTarget) {
-      deleteSupplier(deleteTarget.id);
-      setNotification(`Supplier "${deleteTarget.name}" berhasil dihapus.`);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsSubmitting(true);
+    setActionError('');
+    try {
+      const targetName = deleteTarget.name;
+      await deleteSupplier(deleteTarget.id);
+      setNotification(`Supplier "${targetName}" berhasil dihapus.`);
       setDeleteTarget(null);
       setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setActionError(err.message || 'Gagal menghapus supplier.');
+      setDeleteTarget(null);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 

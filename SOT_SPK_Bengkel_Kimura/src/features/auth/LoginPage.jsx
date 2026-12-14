@@ -1,34 +1,40 @@
 import React, { useState } from 'react';
-import { IconAlert, IconCheck, IconArrowRight, IconShield } from '../../components/ui/Icons';
+import { ApiService, TokenStorage } from '../../services/api';
+import { IconAlert, IconArrowRight, IconShield } from '../../components/ui/Icons';
 
 export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!username.trim()) {
-      setError('Username atau email wajib diisi.');
+      setError('Username wajib diisi.');
       return;
     }
-    if (!password.trim()) {
+    if (!password) {
       setError('Kata sandi (password) wajib diisi.');
       return;
     }
 
-    // Simulasi Login Prototype Front-end
     setError('');
-    onLoginSuccess({
-      name: username.trim() || 'Admin Bengkel',
-      role: 'Administrator (Demo)'
-    });
-  };
+    setIsSubmitting(true);
 
-  const handleFillDemo = () => {
-    setUsername('admin');
-    setPassword('admin123');
-    setError('');
+    try {
+      const data = await ApiService.auth.login(username.trim(), password);
+      if (!data?.token) {
+        throw new Error('Token autentikasi tidak ditemukan pada respons server.');
+      }
+      TokenStorage.setToken(data.token);
+      TokenStorage.setUser(data.user || { username: username.trim(), name: username.trim(), role: 'admin' });
+      onLoginSuccess(data.user || { username: username.trim(), name: username.trim(), role: 'admin' });
+    } catch (err) {
+      setError(err.message || 'Gagal masuk. Periksa kembali username dan password Anda.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -41,6 +47,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
               className="btn btn-secondary"
               style={{ padding: '7px 14px', fontSize: '13px' }}
               onClick={onBackToLanding}
+              disabled={isSubmitting}
             >
               ← Kembali ke Landing Page
             </button>
@@ -77,32 +84,14 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
         </div>
 
         <div className="auth-demo-banner" role="status">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong>Pemberitahuan Prototype:</strong>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              style={{
-                fontSize: '11px',
-                textDecoration: 'underline',
-                color: 'var(--warning)',
-                fontWeight: '700',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer'
-              }}
-              title="Isi otomatis username dan password demo"
-            >
-              Gunakan Akun Demo
-            </button>
-          </div>
+          <strong>Autentikasi Backend API</strong>
           <p style={{ marginTop: '4px', fontSize: '12px' }}>
-            Autentikasi ini adalah simulasi antarmuka front-end untuk keperluan pengujian dan demonstrasi sistem.
+            Masuk menggunakan akun terdaftar pada Backend API KIMURA SPK untuk mengelola supplier, kriteria, bobot, dan penilaian.
           </p>
         </div>
 
         {error && (
-          <div className="alert-box alert-warning" style={{ marginBottom: '16px', padding: '10px 14px' }}>
+          <div className="alert-box alert-warning" style={{ marginBottom: '16px', padding: '10px 14px' }} role="alert">
             <IconAlert size={16} />
             <span>{error}</span>
           </div>
@@ -111,7 +100,7 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
           <div className="form-group">
             <label htmlFor="username" className="form-label">
-              Username atau Email
+              Username
             </label>
             <input
               id="username"
@@ -119,11 +108,11 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
               className="form-input"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin atau admin@kimura.com"
+              placeholder="Masukkan username"
               autoComplete="username"
+              disabled={isSubmitting}
               required
             />
-            <span className="form-helper">Akun demo default: <strong>admin</strong></span>
           </div>
 
           <div className="form-group">
@@ -138,20 +127,25 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding }) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               autoComplete="current-password"
+              disabled={isSubmitting}
               required
             />
-            <span className="form-helper">Password demo bebas / sembarang (cth: <strong>admin123</strong>)</span>
           </div>
 
           <button
             type="submit"
             className="btn btn-primary"
-            style={{ width: '100%', marginTop: '8px', padding: '12px' }}
+            style={{ width: '100%', marginTop: '8px', padding: '12px', opacity: isSubmitting ? 0.7 : 1 }}
+            disabled={isSubmitting}
           >
-            <span>Masuk ke Dashboard Admin</span>
-            <IconArrowRight size={16} />
+            <span>{isSubmitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}</span>
+            {!isSubmitting && <IconArrowRight size={16} />}
           </button>
         </form>
+
+        <div style={{ marginTop: '24px', textAlign: 'center', fontSize: '12px', color: 'var(--ink-500)' }}>
+          © 2026 Bengkel Kimura — Sistem Pendukung Keputusan Metode SAW
+        </div>
       </div>
     </div>
   );

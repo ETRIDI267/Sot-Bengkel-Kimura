@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAppData } from '../../context/DataContext';
-import { calculateSAW } from '../../services/saw';
 import Modal from '../../components/ui/Modal';
 import {
   IconRanking,
@@ -11,12 +10,27 @@ import {
 } from '../../components/ui/Icons';
 
 export default function RankingPage() {
-  const { suppliers, criteria, assessments } = useAppData();
+  const { suppliers, criteria, assessments, fetchSawCalculation } = useAppData();
+  const [calculationResult, setCalculationResult] = useState({ isValid: false, error: 'Memuat hasil ranking...' });
 
-  // Eksekusi kalkulasi SAW dinamis dari mesin SAW
-  const calculationResult = useMemo(() => {
-    return calculateSAW(suppliers, criteria, assessments);
-  }, [suppliers, criteria, assessments]);
+  useEffect(() => {
+    let active = true;
+    fetchSawCalculation()
+      .then((res) => {
+        if (active) setCalculationResult(res);
+      })
+      .catch((err) => {
+        if (active) {
+          setCalculationResult({
+            isValid: false,
+            error: err.message || 'Gagal mengambil data ranking dari server.'
+          });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchSawCalculation, suppliers, criteria, assessments]);
 
   const { isValid, error, details, rankedResults, extremeValues, normalizedWeights } = calculationResult;
 

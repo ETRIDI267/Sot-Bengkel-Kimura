@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { DataProvider } from '../context/DataContext';
+import { DataProvider, useAppData } from '../context/DataContext';
+import { ApiService, TokenStorage } from '../services/api';
 import AppLayout from '../components/layout/AppLayout';
 import LandingPage from '../features/landing/LandingPage';
 import LoginPage from '../features/auth/LoginPage';
@@ -11,7 +12,6 @@ import AssessmentsPage from '../features/assessments/AssessmentsPage';
 import SawPage from '../features/saw/SawPage';
 import RankingPage from '../features/ranking/RankingPage';
 import ReportsPage from '../features/reports/ReportsPage';
-import { DEFAULT_ROUTE } from './routes';
 
 const APP_INTERNAL_ROUTES = [
   'dashboard',
@@ -32,43 +32,55 @@ function resolveRouteFromHash(hashString) {
   if (APP_INTERNAL_ROUTES.includes(cleanHash)) {
     return cleanHash;
   }
-  // Default to 'landing' for '', 'landing', or section anchors ('beranda', 'tentang', 'keunggulan', 'kriteria', 'alur-saw')
   return 'landing';
 }
 
 function MainApp() {
-  // Autentikasi Prototype (disinkronkan dengan Session Storage agar mulus saat refresh)
+  const { refreshAllData } = useAppData();
+
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    try {
-      const stored = sessionStorage.getItem('kimura_spk_auth');
-      if (stored !== null) return stored === 'true';
-      // Jika hash awal saat pertama dibuka adalah rute admin internal, aktifkan otomatis untuk kemudahan peninjauan
-      const cleanHash = (window.location.hash || '').replace(/^#/, '').trim();
-      if (APP_INTERNAL_ROUTES.includes(cleanHash)) {
-        sessionStorage.setItem('kimura_spk_auth', 'true');
-        return true;
-      }
-      return false; // Pengunjung baru di Landing Page
-    } catch (e) {
-      return false;
-    }
+    return Boolean(TokenStorage.getToken());
   });
 
   const [user, setUser] = useState(() => {
-    try {
-      const storedUser = sessionStorage.getItem('kimura_spk_user');
-      if (storedUser) return JSON.parse(storedUser);
-    } catch (e) {}
-    return {
+    return TokenStorage.getUser() || {
       name: 'Admin Bengkel',
-      role: 'Administrator (Demo)'
+      role: 'admin'
     };
   });
 
-  // Rute aktif disinkronkan dengan Hash URL browser
   const [currentRoute, setCurrentRoute] = useState(() => {
     return resolveRouteFromHash(window.location.hash);
   });
+
+  // Verifikasi sesi JWT ke /auth/me saat aplikasi pertama kali dimuat jika token tersedia
+  useEffect(() => {
+    let active = true;
+    const token = TokenStorage.getToken();
+    if (!token) return;
+
+    ApiService.auth
+      .me()
+      .then((meUser) => {
+        if (!active) return;
+        if (meUser) {
+          setUser(meUser);
+          TokenStorage.setUser(meUser);
+          setIsAuthenticated(true);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err.status === 401 || err.status === 403) {
+          TokenStorage.clear();
+          setIsAuthenticated(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -86,23 +98,18 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLogin = (userData) => {
+  const handleLogin = async (userData) => {
     setUser(userData);
     setIsAuthenticated(true);
-    try {
-      sessionStorage.setItem('kimura_spk_auth', 'true');
-      sessionStorage.setItem('kimura_spk_user', JSON.stringify(userData));
-    } catch (e) {}
+    TokenStorage.setUser(userData);
     setCurrentRoute('dashboard');
     window.location.hash = '#dashboard';
+    await refreshAllData();
   };
 
   const handleLogout = () => {
+    TokenStorage.clear();
     setIsAuthenticated(false);
-    try {
-      sessionStorage.removeItem('kimura_spk_auth');
-      sessionStorage.removeItem('kimura_spk_user');
-    } catch (e) {}
     setCurrentRoute('landing');
     window.location.hash = '#landing';
   };
@@ -118,8 +125,8 @@ function MainApp() {
     );
   }
 
-  // 2. Tampilan Khusus Login
-  if (currentRoute === 'login') {
+  // 2. Tampilan Khusus Login atau rute internal tanpa sesi aktif
+  if (currentRoute === 'login' || !isAuthenticated) {
     return (
       <LoginPage
         onLoginSuccess={handleLogin}
@@ -128,17 +135,7 @@ function MainApp() {
     );
   }
 
-  // 3. Jika pengguna belum login dan mengakses halaman internal
-  if (!isAuthenticated) {
-    return (
-      <LoginPage
-        onLoginSuccess={handleLogin}
-        onBackToLanding={() => handleNavigate('landing')}
-      />
-    );
-  }
-
-  // 4. Router Konten Dashboard Internal
+  // 3. Router Konten Dashboard Internal
   const renderContent = () => {
     switch (currentRoute) {
       case 'dashboard':

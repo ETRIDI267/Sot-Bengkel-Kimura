@@ -22,6 +22,7 @@ export default function AssessmentsPage() {
   const [matrixData, setMatrixData] = useState({});
   const [notification, setNotification] = useState('');
   const [warningMessage, setWarningMessage] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   // Sinkronkan state lokal saat assessments dari context dimuat
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function AssessmentsPage() {
   };
 
   // Handler Simpan Matriks Penilaian
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
 
     // Verifikasi apakah ada nilai tidak valid (kosong atau nol)
@@ -91,9 +92,16 @@ export default function AssessmentsPage() {
       setWarningMessage('');
     }
 
-    saveMatrixAssessments(matrixData);
-    setNotification('Matriks penilaian supplier berhasil disimpan.');
-    setTimeout(() => setNotification(''), 4000);
+    setIsSaving(true);
+    try {
+      await saveMatrixAssessments(matrixData);
+      setNotification('Matriks penilaian supplier berhasil disimpan.');
+      setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setWarningMessage(err.message || 'Gagal menyimpan matriks penilaian ke server.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

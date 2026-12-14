@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppData } from '../../context/DataContext';
-import { calculateSAW } from '../../services/saw';
 import {
   IconSuppliers,
   IconCriteria,
@@ -14,33 +13,41 @@ export default function DashboardPage({ onNavigate }) {
   const {
     suppliers,
     criteria,
-    assessments,
     totalCriteriaWeight,
     isWeightsValid,
     storageMeta,
-    resetDataToDemo
+    refreshAllData,
+    fetchDashboardSummary,
+    apiError
   } = useAppData();
 
   const [notification, setNotification] = useState('');
+  const [summary, setSummary] = useState(null);
 
-  // Kalkulasi dinamis ranking SAW untuk widget dashboard
-  const calculationResult = useMemo(() => {
-    return calculateSAW(suppliers, criteria, assessments);
-  }, [suppliers, criteria, assessments]);
+  useEffect(() => {
+    let active = true;
+    fetchDashboardSummary()
+      .then((data) => {
+        if (active && data) setSummary(data);
+      })
+      .catch(() => {
+        // Fallback ditangani oleh state context
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchDashboardSummary, suppliers, criteria]);
 
-  const topSupplier = calculationResult.isValid && calculationResult.rankedResults?.[0]
-    ? calculationResult.rankedResults[0]
-    : null;
+  const totalSuppliersCount = summary?.totalSuppliers ?? suppliers.length;
+  const totalCriteriaCount = summary?.totalCriteria ?? criteria.length;
+  const displayWeight = summary?.totalWeight ?? totalCriteriaWeight;
+  const displayWeightsValid = summary?.isWeightsValid ?? isWeightsValid;
+  const topSupplier = summary?.topSupplier || null;
 
-  const handleResetDemo = () => {
-    const isConfirmed = window.confirm(
-      'Apakah Anda yakin ingin mengatur ulang semua data lokal kembali ke data demo awal?'
-    );
-    if (isConfirmed) {
-      resetDataToDemo();
-      setNotification('Data berhasil di-reset kembali ke data demo bawaan.');
-      setTimeout(() => setNotification(''), 4000);
-    }
+  const handleRefresh = async () => {
+    await refreshAllData();
+    setNotification('Data berhasil disinkronkan ulang dari server API.');
+    setTimeout(() => setNotification(''), 4000);
   };
 
   return (
@@ -56,10 +63,10 @@ export default function DashboardPage({ onNavigate }) {
           <button
             type="button"
             className="btn btn-secondary"
-            onClick={handleResetDemo}
-            title="Kembalikan data ke kondisi awal"
+            onClick={handleRefresh}
+            title="Sinkronkan ulang data dari Backend API"
           >
-            Reset ke Data Demo
+            Muat Ulang Data
           </button>
         </div>
       </div>
@@ -71,13 +78,20 @@ export default function DashboardPage({ onNavigate }) {
         </div>
       )}
 
-      {/* Banner Disclaimer Data Demo & Penyimpanan */}
-      <div className="alert-box alert-warning" role="note">
-        <IconAlert size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
+      {apiError && (
+        <div className="alert-box alert-warning" style={{ marginBottom: '16px' }} role="alert">
+          <IconAlert size={18} />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {/* Banner Status Koneksi API */}
+      <div className="alert-box alert-info" role="note">
+        <IconInfo size={20} style={{ flexShrink: 0, marginTop: '2px' }} />
         <div>
-          <strong>Status Penyimpanan: {storageMeta.type.toUpperCase()} (Tahap Step 6 Aktif)</strong>
+          <strong>Status Penyimpanan: {storageMeta.type} ({storageMeta.baseUrl})</strong>
           <div style={{ marginTop: '4px', fontSize: '13px' }}>
-            Data kriteria, bobot, penilaian, dan perhitungan SAW terhubung dinamis ke layer penyimpanan lokal ({storageMeta.type}). Seluruh data berlabel <strong>Data Contoh / Mockup</strong> untuk validasi antarmuka sebelum disinkronkan dengan data aktual pemilik Bengkel Kimura.
+            Data supplier, kriteria, bobot, matriks penilaian, dan perhitungan SAW terhubung langsung dengan Backend RESTful API KIMURA SPK.
           </div>
         </div>
       </div>
@@ -91,11 +105,8 @@ export default function DashboardPage({ onNavigate }) {
               <IconSuppliers size={18} />
             </div>
           </div>
-          <div className="metric-value">{suppliers.length}</div>
+          <div className="metric-value">{totalSuppliersCount}</div>
           <div className="metric-hint">
-            <span className="demo-tag" style={{ padding: '2px 8px', fontSize: '11px' }}>
-              Data Contoh
-            </span>{' '}
             Tersimpan di {storageMeta.type}
           </div>
         </div>
@@ -107,12 +118,9 @@ export default function DashboardPage({ onNavigate }) {
               <IconCriteria size={18} />
             </div>
           </div>
-          <div className="metric-value">{criteria.length}</div>
+          <div className="metric-value">{totalCriteriaCount}</div>
           <div className="metric-hint">
-            <span className="demo-tag" style={{ padding: '2px 8px', fontSize: '11px' }}>
-              Data Contoh
-            </span>{' '}
-            {criteria.map((c) => c.code).join(', ')}
+            {criteria.map((c) => c.code).join(', ') || '-'}
           </div>
         </div>
 
@@ -124,7 +132,7 @@ export default function DashboardPage({ onNavigate }) {
             </div>
           </div>
           <div className="metric-value" style={{ fontSize: '19px', paddingTop: '6px' }}>
-            {topSupplier ? topSupplier.supplierName : 'Belum Terhitung'}
+            {topSupplier ? (topSupplier.name || topSupplier.supplierName) : 'Belum Terhitung'}
           </div>
           <div className="metric-hint">
             {topSupplier ? (
@@ -132,7 +140,7 @@ export default function DashboardPage({ onNavigate }) {
                 <span className="demo-tag" style={{ padding: '2px 8px', fontSize: '11px' }}>
                   Peringkat #1
                 </span>{' '}
-                Skor Vi: <strong>{topSupplier.finalScore.toFixed(4)}</strong>
+                Skor Vi: <strong>{Number(topSupplier.finalScore).toFixed(4)}</strong>
               </span>
             ) : (
               <span style={{ color: 'var(--ink-500)' }}>Lengkapi nilai penilaian</span>
@@ -146,18 +154,18 @@ export default function DashboardPage({ onNavigate }) {
             <div
               className="metric-icon-box"
               style={{
-                background: isWeightsValid ? '#ecfdf5' : '#fef2f2',
-                color: isWeightsValid ? '#15803d' : '#b91c1c'
+                background: displayWeightsValid ? '#ecfdf5' : '#fef2f2',
+                color: displayWeightsValid ? '#15803d' : '#b91c1c'
               }}
             >
               <IconCheck size={18} />
             </div>
           </div>
           <div className="metric-value" style={{ fontSize: '24px' }}>
-            {totalCriteriaWeight}%
+            {displayWeight}%
           </div>
           <div className="metric-hint">
-            {isWeightsValid ? (
+            {displayWeightsValid ? (
               <span style={{ color: 'var(--success)', fontWeight: '600' }}>
                 ✓ Bobot valid (tepat 100%)
               </span>

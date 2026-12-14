@@ -1,6 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAppData } from '../../context/DataContext';
-import { calculateSAW } from '../../services/saw';
 import {
   IconSaw,
   IconCheck,
@@ -10,12 +9,32 @@ import {
 } from '../../components/ui/Icons';
 
 export default function SawPage() {
-  const { suppliers, criteria, assessments, isWeightsValid, totalCriteriaWeight } = useAppData();
+  const { suppliers, criteria, assessments, totalCriteriaWeight, fetchSawCalculation } = useAppData();
+  const [calculationResult, setCalculationResult] = useState({ isValid: false, error: 'Memuat perhitungan SAW...' });
+  const [isLoadingSaw, setIsLoadingSaw] = useState(true);
 
-  // Eksekusi kalkulasi SAW dinamis dari service
-  const calculationResult = useMemo(() => {
-    return calculateSAW(suppliers, criteria, assessments);
-  }, [suppliers, criteria, assessments]);
+  useEffect(() => {
+    let active = true;
+    setIsLoadingSaw(true);
+    fetchSawCalculation()
+      .then((res) => {
+        if (active) setCalculationResult(res);
+      })
+      .catch((err) => {
+        if (active) {
+          setCalculationResult({
+            isValid: false,
+            error: err.message || 'Gagal mengambil hasil perhitungan SAW dari server.'
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingSaw(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchSawCalculation, suppliers, criteria, assessments]);
 
   const {
     isValid,

@@ -14,6 +14,7 @@ export default function WeightsPage() {
   const [localWeights, setLocalWeights] = useState({});
   const [notification, setNotification] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   // Sinkronkan saat data kriteria berubah
   useEffect(() => {
@@ -73,7 +74,7 @@ export default function WeightsPage() {
   };
 
   // Handler Simpan
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!isValid100) {
       setErrorMessage(
@@ -82,10 +83,17 @@ export default function WeightsPage() {
       return;
     }
 
-    saveAllWeights(localWeights);
-    setNotification('Konfigurasi bobot preferensi kriteria berhasil disimpan.');
+    setIsSaving(true);
     setErrorMessage('');
-    setTimeout(() => setNotification(''), 4000);
+    try {
+      await saveAllWeights(localWeights);
+      setNotification('Konfigurasi bobot preferensi kriteria berhasil disimpan.');
+      setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setErrorMessage(err.message || 'Gagal menyimpan konfigurasi bobot ke server.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (

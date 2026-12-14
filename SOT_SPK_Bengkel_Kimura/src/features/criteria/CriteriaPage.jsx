@@ -23,6 +23,8 @@ export default function CriteriaPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // State Modal Form
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -81,7 +83,7 @@ export default function CriteriaPage() {
   };
 
   // Handler Submit Form
-  const handleSubmitForm = (e) => {
+  const handleSubmitForm = async (e) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       setFormError('Nama kriteria wajib diisi.');
@@ -93,25 +95,44 @@ export default function CriteriaPage() {
       return;
     }
 
-    if (editingCriterion) {
-      updateCriterion(editingCriterion.id, formData);
-      setNotification(`Kriteria "${formData.name}" berhasil diperbarui.`);
-    } else {
-      addCriterion(formData);
-      setNotification(`Kriteria "${formData.name}" berhasil ditambahkan.`);
-    }
+    setIsSubmitting(true);
+    setFormError('');
+    setActionError('');
 
-    setIsFormOpen(false);
-    setTimeout(() => setNotification(''), 4000);
+    try {
+      if (editingCriterion) {
+        await updateCriterion(editingCriterion.id, formData);
+        setNotification(`Kriteria "${formData.name}" berhasil diperbarui.`);
+      } else {
+        await addCriterion(formData);
+        setNotification(`Kriteria "${formData.name}" berhasil ditambahkan.`);
+      }
+
+      setIsFormOpen(false);
+      setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setFormError(err.message || 'Gagal menyimpan data kriteria.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Handler Eksekusi Hapus
-  const handleConfirmDelete = () => {
-    if (deleteTarget) {
-      deleteCriterion(deleteTarget.id);
-      setNotification(`Kriteria "${deleteTarget.name}" berhasil dihapus.`);
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsSubmitting(true);
+    setActionError('');
+    try {
+      const targetName = deleteTarget.name;
+      await deleteCriterion(deleteTarget.id);
+      setNotification(`Kriteria "${targetName}" berhasil dihapus.`);
       setDeleteTarget(null);
       setTimeout(() => setNotification(''), 4000);
+    } catch (err) {
+      setActionError(err.message || 'Gagal menghapus kriteria.');
+      setDeleteTarget(null);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
