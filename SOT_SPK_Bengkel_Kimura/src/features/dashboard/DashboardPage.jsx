@@ -114,7 +114,7 @@ export default function DashboardPage({ onNavigate }) {
         <div className="metric-card">
           <div className="metric-top">
             <span className="metric-label">Jumlah Kriteria Aktif</span>
-            <div className="metric-icon-box">
+            <div className="metric-icon-box navy">
               <IconCriteria size={18} />
             </div>
           </div>
@@ -154,8 +154,9 @@ export default function DashboardPage({ onNavigate }) {
             <div
               className="metric-icon-box"
               style={{
-                background: displayWeightsValid ? '#ecfdf5' : '#fef2f2',
-                color: displayWeightsValid ? '#15803d' : '#b91c1c'
+                background: displayWeightsValid ? 'var(--success-bg)' : 'var(--danger-bg)',
+                borderColor: displayWeightsValid ? 'var(--success-border)' : 'var(--danger-border)',
+                color: displayWeightsValid ? 'var(--success)' : 'var(--danger)'
               }}
             >
               <IconCheck size={18} />
@@ -178,45 +179,29 @@ export default function DashboardPage({ onNavigate }) {
         </div>
       </div>
 
-      {/* Ringkasan Model Data Demo & Navigasi Cepat */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px' }}>
+      {/* Ringkasan Kriteria & Navigasi Cepat */}
+      <div className="dashboard-split-grid">
         <div className="card">
           <div className="card-header">
             <h3 className="card-title">Daftar Kriteria Terkonfigurasi</h3>
+            <span style={{ fontSize: '12px', color: 'var(--ink-500)', fontWeight: '600' }}>
+              {criteria.length} Kriteria
+            </span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div className="dashboard-criterion-list">
             {criteria.map((c) => (
-              <div
-                key={c.id}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '10px 12px',
-                  background: 'var(--canvas)',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '13.5px'
-                }}
-              >
+              <div key={c.id} className="dashboard-criterion-row">
                 <div>
-                  <span style={{ fontWeight: '700', marginRight: '8px' }}>{c.code}</span>
-                  <span>{c.name}</span>
+                  <span className="dashboard-criterion-code">{c.code}</span>
+                  <span style={{ fontWeight: '600', color: 'var(--ink-950)' }}>{c.name}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontWeight: '600',
-                      textTransform: 'uppercase',
-                      background: c.type === 'benefit' ? '#ecfdf5' : '#fef2f2',
-                      color: c.type === 'benefit' ? '#15803d' : '#b91c1c'
-                    }}
-                  >
+                  <span className={`badge ${c.type === 'benefit' ? 'badge-benefit' : 'badge-cost'}`}>
                     {c.type}
                   </span>
-                  <span style={{ fontWeight: '600' }}>{c.weight}%</span>
+                  <span style={{ fontWeight: '700', color: 'var(--ink-950)', minWidth: '40px', textAlign: 'right' }}>
+                    {c.weight}%
+                  </span>
                 </div>
               </div>
             ))}
@@ -227,10 +212,10 @@ export default function DashboardPage({ onNavigate }) {
           <div className="card-header">
             <h3 className="card-title">Akses Modul SPK Cepat</h3>
           </div>
-          <p style={{ fontSize: '13.5px', marginBottom: '16px' }}>
+          <p style={{ fontSize: '13.5px', color: 'var(--ink-500)', marginBottom: '18px', lineHeight: '1.6' }}>
             Modul perhitungan dan perankingan telah aktif sepenuhnya berdasarkan mesin matematis SAW:
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+          <div className="dashboard-quick-actions">
             <button
               type="button"
               className="btn btn-primary"

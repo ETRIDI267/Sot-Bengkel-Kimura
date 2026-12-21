@@ -130,14 +130,7 @@ export default function AssessmentsPage() {
       )}
 
       {/* Ringkasan Status Kelengkapan Penilaian */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '20px',
-          borderColor: isFullyComplete ? 'var(--success-border)' : 'var(--warning-border)',
-          backgroundColor: isFullyComplete ? 'var(--success-bg)' : 'var(--warning-bg)'
-        }}
-      >
+      <div className={`status-summary-card ${isFullyComplete ? 'is-valid' : 'is-warn'}`}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {isFullyComplete ? (
@@ -157,7 +150,7 @@ export default function AssessmentsPage() {
             </div>
           </div>
 
-          <div style={{ fontSize: '12.5px', color: 'var(--ink-600)' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--ink-700)', backgroundColor: 'rgba(255, 255, 255, 0.72)', border: '1px solid var(--border)', padding: '6px 12px', borderRadius: 'var(--radius-md)' }}>
             <strong>Panduan Skala:</strong> 1–40 (Kurang) | 41–70 (Cukup) | 71–85 (Baik) | 86–100 (Sangat Baik)
           </div>
         </div>
@@ -175,17 +168,17 @@ export default function AssessmentsPage() {
                   <th style={{ minWidth: '180px' }}>Alternatif Supplier</th>
                   {criteria.map((crit) => (
                     <th key={crit.id} style={{ minWidth: '130px', textAlign: 'center' }}>
-                      <div style={{ fontWeight: '700', color: 'var(--ink-950)' }}>
+                      <div style={{ fontWeight: '700', color: 'var(--navy-900)' }}>
                         {crit.code} ({crit.weight}%)
                       </div>
-                      <div style={{ fontSize: '11px', color: 'var(--ink-500)', fontWeight: 'normal' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--ink-500)', fontWeight: '500', textTransform: 'none', letterSpacing: '0' }}>
                         {crit.name}
                       </div>
                       <span
                         className={`badge ${
                           crit.type === 'benefit' ? 'badge-benefit' : 'badge-cost'
                         }`}
-                        style={{ fontSize: '10px', padding: '1px 6px', marginTop: '4px' }}
+                        style={{ fontSize: '10px', padding: '1px 7px', marginTop: '4px' }}
                       >
                         {crit.type}
                       </span>
@@ -203,17 +196,7 @@ export default function AssessmentsPage() {
                     <tr key={supplier.id}>
                       <td style={{ color: 'var(--ink-500)' }}>{sIdx + 1}</td>
                       <td>
-                        <span
-                          style={{
-                            fontWeight: '700',
-                            fontSize: '12px',
-                            backgroundColor: '#f3f4f6',
-                            padding: '3px 8px',
-                            borderRadius: '4px'
-                          }}
-                        >
-                          {supplier.code}
-                        </span>
+                        <span className="code-pill">{supplier.code}</span>
                       </td>
                       <td>
                         <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
@@ -233,12 +216,12 @@ export default function AssessmentsPage() {
                               max="100"
                               className="form-input"
                               style={{
-                                width: '75px',
+                                width: '78px',
                                 textAlign: 'center',
                                 padding: '6px 8px',
-                                fontWeight: '600',
+                                fontWeight: '700',
                                 borderColor: isInvalid ? 'var(--brand-600)' : 'var(--border)',
-                                backgroundColor: isInvalid ? '#fff5f5' : '#ffffff'
+                                backgroundColor: isInvalid ? 'var(--brand-50)' : '#ffffff'
                               }}
                               value={cellVal}
                               onChange={(e) => handleCellChange(supplier.id, crit.id, e.target.value)}
@@ -265,7 +248,7 @@ export default function AssessmentsPage() {
           </div>
 
           {/* Baris Tombol Aksi */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="form-actions-bar">
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
                 type="button"
@@ -277,9 +260,14 @@ export default function AssessmentsPage() {
               </button>
             </div>
 
-            <button type="submit" className="btn btn-primary">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={isSaving}
+              style={{ opacity: isSaving ? 0.7 : 1 }}
+            >
               <IconCheck size={16} />
-              <span>Simpan Matriks Penilaian</span>
+              <span>{isSaving ? 'Menyimpan...' : 'Simpan Matriks Penilaian'}</span>
             </button>
           </div>
         </form>

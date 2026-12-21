@@ -121,18 +121,10 @@ export default function RankingPage() {
         <>
           {/* Card Highlight Supplier Pemenang / Ranking 1 */}
           {rankedWithTies.length > 0 && (
-            <div
-              className="card"
-              style={{
-                marginBottom: '24px',
-                border: '1px solid var(--border)',
-                borderTop: '4px solid var(--brand-600)',
-                background: 'linear-gradient(180deg, #ffffff 0%, #fafafa 100%)'
-              }}
-            >
+            <div className="ranking-winner-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
                     <span
                       style={{
                         backgroundColor: 'var(--brand-600)',
@@ -147,27 +139,27 @@ export default function RankingPage() {
                     >
                       Peringkat #1 Terpilih
                     </span>
-                    <span style={{ fontSize: '12px', color: 'var(--ink-500)' }}>
+                    <span style={{ fontSize: '12px', color: 'var(--ink-500)', fontWeight: '500' }}>
                       Rekomendasi Terbaik Berdasarkan Evaluasi SAW
                     </span>
                   </div>
-                  <h3 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--ink-950)' }}>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '22px', fontWeight: '800', color: 'var(--ink-950)' }}>
                     {rankedWithTies[0].supplierName}
                   </h3>
-                  <div style={{ fontSize: '13px', color: 'var(--ink-600)', marginTop: '4px' }}>
-                    Kode: <strong>{rankedWithTies[0].supplierCode}</strong> | Kontak: {rankedWithTies[0].contact || '-'}
+                  <div style={{ fontSize: '13px', color: 'var(--ink-500)', marginTop: '6px' }}>
+                    Kode: <strong style={{ color: 'var(--navy-900)' }}>{rankedWithTies[0].supplierCode}</strong> | Kontak: {rankedWithTies[0].contact || '-'}
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '12px', color: 'var(--ink-500)' }}>Nilai Preferensi Akhir (Vi)</div>
-                  <div style={{ fontSize: '36px', fontWeight: '800', color: 'var(--brand-600)', lineHeight: '1.1' }}>
+                <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--ink-500)', fontWeight: '600' }}>Nilai Preferensi Akhir (Vi)</div>
+                  <div style={{ fontFamily: 'var(--font-heading)', fontSize: '36px', fontWeight: '800', color: 'var(--brand-600)', lineHeight: '1.1' }}>
                     {rankedWithTies[0].finalScore.toFixed(4)}
                   </div>
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    style={{ marginTop: '8px', padding: '6px 12px', fontSize: '12.5px' }}
+                    style={{ marginTop: '10px', padding: '7px 14px', fontSize: '12.5px' }}
                     onClick={() => setSelectedSupplierDetail(rankedWithTies[0])}
                   >
                     Lihat Rincian Nilai
@@ -194,36 +186,24 @@ export default function RankingPage() {
               <tbody>
                 {rankedWithTies.map((item) => {
                   const badge = getRecommendationBadge(item.displayRank);
+                  const rankClass =
+                    item.displayRank === 1
+                      ? 'rank-1'
+                      : item.displayRank === 2
+                      ? 'rank-2'
+                      : item.displayRank === 3
+                      ? 'rank-3'
+                      : '';
 
                   return (
                     <tr
                       key={item.supplierId}
                       style={{
-                        backgroundColor: item.displayRank === 1 ? '#fffafb' : undefined
+                        backgroundColor: item.displayRank === 1 ? 'var(--brand-50)' : undefined
                       }}
                     >
                       <td style={{ textAlign: 'center' }}>
-                        <span
-                          style={{
-                            fontWeight: '800',
-                            fontSize: '13.5px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            backgroundColor:
-                              item.displayRank === 1
-                                ? 'var(--brand-600)'
-                                : item.displayRank === 2
-                                ? 'var(--ink-800)'
-                                : item.displayRank === 3
-                                ? 'var(--ink-600)'
-                                : '#f3f4f6',
-                            color: item.displayRank <= 3 ? '#ffffff' : 'var(--ink-800)'
-                          }}
-                        >
+                        <span className={`rank-circle ${rankClass}`}>
                           {item.displayRank}
                         </span>
                         {item.isTie && (
@@ -233,17 +213,7 @@ export default function RankingPage() {
                         )}
                       </td>
                       <td>
-                        <span
-                          style={{
-                            fontWeight: '700',
-                            fontSize: '12px',
-                            backgroundColor: '#f3f4f6',
-                            padding: '3px 8px',
-                            borderRadius: '4px'
-                          }}
-                        >
-                          {item.supplierCode}
-                        </span>
+                        <span className="code-pill">{item.supplierCode}</span>
                       </td>
                       <td>
                         <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
@@ -259,7 +229,8 @@ export default function RankingPage() {
                           style={{
                             fontWeight: '800',
                             fontSize: '15px',
-                            fontFamily: 'monospace',
+                            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                            fontVariantNumeric: 'tabular-nums',
                             color: item.displayRank === 1 ? 'var(--brand-600)' : 'var(--ink-950)'
                           }}
                         >

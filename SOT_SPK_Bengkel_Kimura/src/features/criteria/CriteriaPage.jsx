@@ -160,6 +160,13 @@ export default function CriteriaPage() {
         </div>
       )}
 
+      {actionError && (
+        <div className="alert-box alert-warning" style={{ marginBottom: '16px' }} role="alert">
+          <IconAlert size={18} style={{ color: 'var(--brand-600)', flexShrink: 0 }} />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* Status Akumulasi Bobot Kriteria */}
       <div
         className={`alert-box ${isWeightsValid ? 'alert-info' : 'alert-warning'}`}
@@ -194,7 +201,7 @@ export default function CriteriaPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div style={{ fontSize: '13px', color: 'var(--ink-600)' }}>
+        <div className="toolbar-count">
           Menampilkan <strong>{filteredCriteria.length}</strong> dari{' '}
           <strong>{criteria.length}</strong> kriteria
         </div>
@@ -220,17 +227,7 @@ export default function CriteriaPage() {
                 <tr key={criterion.id}>
                   <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
                   <td>
-                    <span
-                      style={{
-                        fontWeight: '700',
-                        fontSize: '12px',
-                        backgroundColor: '#f3f4f6',
-                        padding: '3px 8px',
-                        borderRadius: '4px'
-                      }}
-                    >
-                      {criterion.code}
-                    </span>
+                    <span className="code-pill">{criterion.code}</span>
                   </td>
                   <td>
                     <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
@@ -239,9 +236,8 @@ export default function CriteriaPage() {
                   </td>
                   <td>
                     <span
-                      className={`badge ${
-                        criterion.type === 'benefit' ? 'badge-benefit' : 'badge-cost'
-                      }`}
+                      className={`badge ${criterion.type === 'benefit' ? 'badge-benefit' : 'badge-cost'
+                        }`}
                       title={
                         criterion.type === 'benefit'
                           ? 'Benefit: Nilai semakin besar semakin baik'

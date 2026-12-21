@@ -108,6 +108,10 @@ async function request(endpoint, options = {}) {
   }
 
   if (!response.ok || (json && json.success === false)) {
+    if (response.status === 401 && endpoint !== '/auth/login' && typeof window !== 'undefined') {
+      TokenStorage.clear();
+      window.dispatchEvent(new CustomEvent('kimura:unauthorized'));
+    }
     const message =
       json?.message ||
       `Permintaan API gagal dengan status HTTP ${response.status}.`;

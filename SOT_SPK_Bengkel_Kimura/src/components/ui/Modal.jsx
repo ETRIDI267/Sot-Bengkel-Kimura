@@ -30,7 +30,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = '54
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        backgroundColor: 'rgba(27, 39, 54, 0.58)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -57,13 +57,14 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = '54
           className="modal-header"
           style={{
             padding: '18px 24px',
+            backgroundColor: 'var(--canvas)',
             borderBottom: '1px solid var(--border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between'
           }}
         >
-          <h3 id="modal-title" style={{ fontSize: '18px', fontWeight: '700' }}>
+          <h3 id="modal-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '17px', fontWeight: '700', color: 'var(--ink-950)' }}>
             {title}
           </h3>
           <button

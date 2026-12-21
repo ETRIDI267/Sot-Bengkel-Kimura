@@ -38,7 +38,9 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
       <nav className="landing-nav">
         <div className="landing-nav-container">
           <div className="landing-nav-left" onClick={() => scrollToSection('beranda')} style={{ cursor: 'pointer' }}>
-            <div className="brand-logo-box">K</div>
+            <div className="brand-logo-box" aria-hidden="true">
+              <span>K</span>
+            </div>
             <div className="brand-title-wrap">
               <span className="brand-title-main">KIMURA SPK</span>
               <span className="brand-title-tag">Bengkel Kimura Motorindo</span>
@@ -214,6 +216,23 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
 
               {/* Mockup Body Content */}
               <div className="mockup-body">
+                {/* Automotive Context Strip */}
+                <div className="mockup-auto-strip">
+                  <div className="mockup-auto-left">
+                    <div className="mockup-gear-badge" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="mockup-auto-title">Evaluasi Pengadaan Sparepart</div>
+                      <div className="mockup-auto-sub">Kampas Rem • Filter Oli • Rantai • Aki • Pelumas</div>
+                    </div>
+                  </div>
+                  <span className="mockup-auto-chip">4 Kriteria Aktif</span>
+                </div>
+
                 {/* Top Highlight Card: Supplier Pemenang */}
                 <div className="mockup-top-card">
                   <div className="mockup-top-info">
@@ -222,7 +241,7 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
                       <span>Rekomendasi Peringkat #1</span>
                     </div>
                     <div className="mockup-winner-name">CV Sentosa Abadi Sparepart</div>
-                    <div className="mockup-winner-meta">Mitra Rantai, Gir & Transmisi • Skor Preferensi SAW</div>
+                    <div className="mockup-winner-meta">Mitra Rantai, Gir &amp; Transmisi • Skor Preferensi SAW</div>
                   </div>
                   <div className="mockup-winner-score">
                     <span className="score-val">0.9715</span>
@@ -248,7 +267,7 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
                       <span className="bar-val">Score: 85 (r: 0.944)</span>
                     </div>
                     <div className="bar-track">
-                      <div className="bar-fill" style={{ width: '94%', backgroundColor: '#111111' }}></div>
+                      <div className="bar-fill" style={{ width: '94%', backgroundColor: 'var(--navy-900)' }}></div>
                     </div>
                   </div>
 
@@ -264,11 +283,11 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
 
                   <div className="mockup-bar-item">
                     <div className="bar-labels">
-                      <span className="bar-name">Pelayanan & Kirim (Benefit 20%)</span>
+                      <span className="bar-name">Pelayanan &amp; Kirim (Benefit 20%)</span>
                       <span className="bar-val">Score: 80 (r: 0.941)</span>
                     </div>
                     <div className="bar-track">
-                      <div className="bar-fill" style={{ width: '94%', backgroundColor: '#111111' }}></div>
+                      <div className="bar-fill" style={{ width: '94%', backgroundColor: 'var(--navy-900)' }}></div>
                     </div>
                   </div>
                 </div>
@@ -644,8 +663,8 @@ export default function LandingPage({ onGoToLogin, onGoToDashboard, isAuthentica
               <h4 className="footer-header-text">Identitas Bengkel</h4>
               <div className="footer-contact-box">
                 <p><strong>Bengkel Kimura Motorindo</strong></p>
-                <p>Jl. Raden Inten II No. 45, Duren Sawit, Jakarta Timur</p>
-                <p>Telepon: (021) 8620-1122</p>
+                <p>Jl. Mawar, Cigombong, Kabupaten Bogor, Jawa Barat.</p>
+                <p>Telepon: 0857-6451-6724</p>
                 <p>Spesialis Perawatan Berkala & Penyedia Suku Cadang Resmi Motor</p>
               </div>
             </div>

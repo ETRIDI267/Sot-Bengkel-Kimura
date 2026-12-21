@@ -152,6 +152,13 @@ export default function SuppliersPage() {
         </div>
       )}
 
+      {actionError && (
+        <div className="alert-box alert-warning" style={{ marginBottom: '16px' }} role="alert">
+          <IconAlert size={18} style={{ color: 'var(--brand-600)', flexShrink: 0 }} />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* Toolbar Pencarian & Info Total */}
       <div className="toolbar">
         <div className="search-box">
@@ -166,7 +173,7 @@ export default function SuppliersPage() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div style={{ fontSize: '13px', color: 'var(--ink-600)' }}>
+        <div className="toolbar-count">
           Menampilkan <strong>{filteredSuppliers.length}</strong> dari{' '}
           <strong>{suppliers.length}</strong> supplier
         </div>
@@ -192,17 +199,7 @@ export default function SuppliersPage() {
                 <tr key={supplier.id}>
                   <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
                   <td>
-                    <span
-                      style={{
-                        fontWeight: '700',
-                        fontSize: '12px',
-                        backgroundColor: '#f3f4f6',
-                        padding: '3px 8px',
-                        borderRadius: '4px'
-                      }}
-                    >
-                      {supplier.code}
-                    </span>
+                    <span className="code-pill">{supplier.code}</span>
                   </td>
                   <td>
                     <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>

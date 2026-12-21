@@ -1,0 +1,525 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-kimuraspk2026",
+    "name": "KIMURA SPK Backend API",
+    "description": "Koleksi Postman resmi untuk Backend RESTful API KIMURA SPK (Sistem Pendukung Keputusan Pemilihan Supplier Sparepart Bengkel Kimura — Metode SAW).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "Root Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": [""]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login Pengguna",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.success && json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "    console.log('JWT Token disimpan ke variable {{token}}');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login dengan username dan password. Token JWT otomatis tersimpan ke collection variable {{token}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Profil Pengguna Aktif (/auth/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Suppliers",
+      "item": [
+        {
+          "name": "Ambil Semua Supplier",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": ["{{baseUrl}}"],
+              "path": ["suppliers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cari Supplier (?q=sumber)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers?q=sumber",
+              "host": ["{{baseUrl}}"],
+              "path": ["suppliers"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "sumber"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Supplier Baru",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUP-06\",\n  \"name\": \"PT Astra Otoparts Tbk\",\n  \"contact\": \"0811-9988-7766\",\n  \"address\": \"Jl. Pegangsaan Dua Km 2.2, Kelapa Gading\",\n  \"notes\": \"Pemasok part genuine OEM\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": ["{{baseUrl}}"],
+              "path": ["suppliers"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Detail Supplier",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PT Sumber Motor Sejahtera (Pusat)\",\n  \"contact\": \"0812-3456-9999\",\n  \"address\": \"Jl. Otista Raya No. 45-47, Jakarta Timur\",\n  \"notes\": \"Update kontak CS baru\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["suppliers", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Supplier",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/6",
+              "host": ["{{baseUrl}}"],
+              "path": ["suppliers", "6"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Criteria & Weights",
+      "item": [
+        {
+          "name": "Ambil Semua Kriteria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/criteria",
+              "host": ["{{baseUrl}}"],
+              "path": ["criteria"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah Kriteria Baru",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"C5\",\n  \"name\": \"Garansi & Retur\",\n  \"type\": \"benefit\",\n  \"weight\": 10.0,\n  \"description\": \"Kemudahan klaim garansi part rusak\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/criteria",
+              "host": ["{{baseUrl}}"],
+              "path": ["criteria"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Kriteria",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Harga Komponen\",\n  \"type\": \"cost\",\n  \"weight\": 25.0,\n  \"description\": \"Tingkat harga produk dan fleksibilitas diskon kuantiti\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/criteria/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["criteria", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Bobot Massal (Bulk Update Weights)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weights\": [\n    { \"id\": 1, \"weight\": 25 },\n    { \"id\": 2, \"weight\": 30 },\n    { \"id\": 3, \"weight\": 25 },\n    { \"id\": 4, \"weight\": 20 }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/criteria/weights/bulk",
+              "host": ["{{baseUrl}}"],
+              "path": ["criteria", "weights", "bulk"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Kriteria",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/criteria/5",
+              "host": ["{{baseUrl}}"],
+              "path": ["criteria", "5"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Assessments (Matriks Penilaian)",
+      "item": [
+        {
+          "name": "Ambil Matriks Penilaian",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assessments/matrix",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "matrix"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Satu Sel Penilaian",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": 1,\n  \"criterionId\": 2,\n  \"score\": 90\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assessments/cell",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "cell"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Simpan Matriks Penilaian Sekaligus (Batch Save)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matrix\": {\n    \"1\": { \"1\": 80, \"2\": 90, \"3\": 85, \"4\": 85 },\n    \"2\": { \"1\": 70, \"2\": 85, \"3\": 90, \"4\": 80 },\n    \"3\": { \"1\": 85, \"2\": 75, \"3\": 80, \"4\": 75 },\n    \"4\": { \"1\": 75, \"2\": 80, \"3\": 70, \"4\": 80 },\n    \"5\": { \"1\": 90, \"2\": 70, \"3\": 75, \"4\": 70 }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assessments/batch",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "batch"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. SAW Engine",
+      "item": [
+        {
+          "name": "Eksekusi Perhitungan & Audit SAW",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/saw/calculate",
+              "host": ["{{baseUrl}}"],
+              "path": ["saw", "calculate"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Dashboard & Reports",
+      "item": [
+        {
+          "name": "Ringkasan Metrik Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rekapitulasi Laporan Formal (Semua)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/recap?filter=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "recap"],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "all"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rekapitulasi Laporan Formal (Top 3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/recap?filter=top3",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "recap"],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "top3"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

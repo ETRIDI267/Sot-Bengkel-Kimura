@@ -122,15 +122,8 @@ export default function WeightsPage() {
       )}
 
       {/* Visual Indikator Akumulasi Total Bobot */}
-      <div
-        className="card"
-        style={{
-          marginBottom: '24px',
-          borderColor: isValid100 ? 'var(--success-border)' : 'var(--warning-border)',
-          backgroundColor: isValid100 ? 'var(--success-bg)' : 'var(--warning-bg)'
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+      <div className={`status-summary-card ${isValid100 ? 'is-valid' : 'is-warn'}`}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {isValid100 ? (
               <IconCheck size={20} style={{ color: 'var(--success)' }} />
@@ -141,7 +134,7 @@ export default function WeightsPage() {
               Status Total Akumulasi Bobot
             </span>
           </div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: isValid100 ? 'var(--success)' : 'var(--warning)' }}>
+          <div style={{ fontSize: '20px', fontWeight: '800', fontVariantNumeric: 'tabular-nums', color: isValid100 ? 'var(--success)' : 'var(--warning)' }}>
             {currentTotal}% / 100%
           </div>
         </div>
@@ -150,7 +143,7 @@ export default function WeightsPage() {
         <div
           style={{
             height: '10px',
-            backgroundColor: 'rgba(0, 0, 0, 0.1)',
+            backgroundColor: 'rgba(32, 41, 56, 0.1)',
             borderRadius: '9999px',
             overflow: 'hidden',
             marginBottom: '10px'
@@ -201,17 +194,7 @@ export default function WeightsPage() {
                     <tr key={c.id}>
                       <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
                       <td>
-                        <span
-                          style={{
-                            fontWeight: '700',
-                            fontSize: '12px',
-                            backgroundColor: '#f3f4f6',
-                            padding: '3px 8px',
-                            borderRadius: '4px'
-                          }}
-                        >
-                          {c.code}
-                        </span>
+                        <span className="code-pill">{c.code}</span>
                       </td>
                       <td>
                         <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>{c.name}</div>
@@ -234,7 +217,7 @@ export default function WeightsPage() {
                             max="100"
                             step="any"
                             className="form-input"
-                            style={{ width: '90px', padding: '6px 10px', textAlign: 'right', fontWeight: '600' }}
+                            style={{ width: '90px', padding: '6px 10px', textAlign: 'right', fontWeight: '700' }}
                             value={weightVal}
                             onChange={(e) => handleChangeWeight(c.id, e.target.value)}
                             required
@@ -261,7 +244,7 @@ export default function WeightsPage() {
                               }}
                             />
                           </div>
-                          <span style={{ fontSize: '12px', color: 'var(--ink-600)', minWidth: '40px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--ink-700)', minWidth: '40px', fontVariantNumeric: 'tabular-nums' }}>
                             {weightVal}%
                           </span>
                         </div>
@@ -274,8 +257,8 @@ export default function WeightsPage() {
           </div>
 
           {/* Baris Tombol Aksi */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="form-actions-bar">
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -297,14 +280,14 @@ export default function WeightsPage() {
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={!isValid100}
+              disabled={!isValid100 || isSaving}
               style={{
-                opacity: isValid100 ? 1 : 0.6,
-                cursor: isValid100 ? 'pointer' : 'not-allowed'
+                opacity: isValid100 && !isSaving ? 1 : 0.6,
+                cursor: isValid100 && !isSaving ? 'pointer' : 'not-allowed'
               }}
             >
               <IconCheck size={16} />
-              <span>Simpan Bobot Kriteria</span>
+              <span>{isSaving ? 'Menyimpan...' : 'Simpan Bobot Kriteria'}</span>
             </button>
           </div>
         </form>

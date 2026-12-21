@@ -70,7 +70,7 @@ export default function ReportsPage() {
             Rekapitulasi formal rekomendasi keputusan supplier sparepart berbasis Simple Additive Weighting (SAW) yang siap dicetak.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <select
             className="form-input"
             style={{ width: '180px', padding: '8px 12px' }}
@@ -136,24 +136,14 @@ export default function ReportsPage() {
 
         {/* 1. Ringkasan Eksekutif */}
         {rankedResults && rankedResults.length > 0 && (
-          <div
-            style={{
-              padding: '14px 18px',
-              backgroundColor: '#fafafa',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: '20px',
-              fontSize: '13px',
-              lineHeight: '1.6'
-            }}
-          >
-            <strong>Ringkasan Keputusan:</strong>
+          <div className="report-summary-box">
+            <strong style={{ color: 'var(--navy-900)' }}>Ringkasan Keputusan:</strong>
             <p style={{ marginTop: '4px', margin: 0, color: 'var(--ink-800)' }}>
               Berdasarkan hasil analisis multi-kriteria menggunakan metode <em>Simple Additive Weighting (SAW)</em> terhadap{' '}
               <strong>{suppliers.length} alternatif supplier</strong> dengan <strong>{criteria.length} kriteria terbobot</strong>,
               rekanan supplier yang menduduki peringkat prioritas tertinggi adalah{' '}
               <strong>{rankedResults[0].supplierName} ({rankedResults[0].supplierCode})</strong> dengan nilai preferensi akhir{' '}
-              <strong>{rankedResults[0].finalScore.toFixed(4)}</strong>. Supplier ini direkomendasikan sebagai mitra penyedia sparepart utama bagi Bengkel Kimura.
+              <strong style={{ color: 'var(--brand-600)' }}>{rankedResults[0].finalScore.toFixed(4)}</strong>. Supplier ini direkomendasikan sebagai mitra penyedia sparepart utama bagi Bengkel Kimura.
             </p>
           </div>
         )}

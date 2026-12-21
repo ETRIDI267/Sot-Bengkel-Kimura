@@ -21,7 +21,7 @@ export default function Topbar({ currentRoute, onToggleSidebar, onNavigate }) {
 
         <div className="page-breadcrumb">
           <span>Kimura SPK</span>
-          <span>/</span>
+          <span className="page-breadcrumb-sep">/</span>
           <span className="page-breadcrumb-current">{activeItem.label}</span>
         </div>
       </div>
