@@ -173,8 +173,8 @@ export default function WeightsPage() {
       {/* Tabel Konfigurasi Input Bobot */}
       {criteria.length > 0 ? (
         <form onSubmit={handleSave}>
-          <div className="table-container" style={{ marginBottom: '20px' }}>
-            <table className="data-table">
+          <div className="table-container mobile-card-container" style={{ marginBottom: '20px' }}>
+            <table className="data-table mobile-card-table">
               <thead>
                 <tr>
                   <th style={{ width: '60px' }}>No</th>
@@ -192,15 +192,15 @@ export default function WeightsPage() {
 
                   return (
                     <tr key={c.id}>
-                      <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
-                      <td>
+                      <td data-label="No" style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
+                      <td data-label="Kode">
                         <span className="code-pill">{c.code}</span>
                       </td>
-                      <td>
+                      <td data-label="Kriteria">
                         <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>{c.name}</div>
                         <div style={{ fontSize: '12px', color: 'var(--ink-500)' }}>{c.description}</div>
                       </td>
-                      <td>
+                      <td data-label="Sifat / Tipe">
                         <span
                           className={`badge ${
                             c.type === 'benefit' ? 'badge-benefit' : 'badge-cost'
@@ -209,7 +209,7 @@ export default function WeightsPage() {
                           {c.type}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Bobot (%)">
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <input
                             type="number"
@@ -225,8 +225,8 @@ export default function WeightsPage() {
                           <span style={{ fontWeight: '600', color: 'var(--ink-700)' }}>%</span>
                         </div>
                       </td>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <td data-label="Porsi Visual">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '130px' }}>
                           <div
                             style={{
                               flex: 1,

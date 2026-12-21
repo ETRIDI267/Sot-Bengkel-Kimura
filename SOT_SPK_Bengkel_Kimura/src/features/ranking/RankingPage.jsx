@@ -170,8 +170,8 @@ export default function RankingPage() {
           )}
 
           {/* Tabel Hasil Ranking Lengkap */}
-          <div className="table-container" style={{ marginBottom: '24px' }}>
-            <table className="data-table">
+          <div className="table-container mobile-card-container" style={{ marginBottom: '24px' }}>
+            <table className="data-table mobile-card-table">
               <thead>
                 <tr>
                   <th style={{ width: '90px', textAlign: 'center' }}>Peringkat</th>
@@ -190,10 +190,10 @@ export default function RankingPage() {
                     item.displayRank === 1
                       ? 'rank-1'
                       : item.displayRank === 2
-                      ? 'rank-2'
-                      : item.displayRank === 3
-                      ? 'rank-3'
-                      : '';
+                        ? 'rank-2'
+                        : item.displayRank === 3
+                          ? 'rank-3'
+                          : '';
 
                   return (
                     <tr
@@ -202,7 +202,7 @@ export default function RankingPage() {
                         backgroundColor: item.displayRank === 1 ? 'var(--brand-50)' : undefined
                       }}
                     >
-                      <td style={{ textAlign: 'center' }}>
+                      <td data-label="Peringkat" style={{ textAlign: 'center' }}>
                         <span className={`rank-circle ${rankClass}`}>
                           {item.displayRank}
                         </span>
@@ -212,10 +212,10 @@ export default function RankingPage() {
                           </div>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Kode">
                         <span className="code-pill">{item.supplierCode}</span>
                       </td>
-                      <td>
+                      <td data-label="Supplier">
                         <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
                           {item.supplierName}
                         </div>
@@ -223,8 +223,8 @@ export default function RankingPage() {
                           {item.address || '-'}
                         </div>
                       </td>
-                      <td style={{ fontSize: '13px' }}>{item.contact || '-'}</td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td data-label="Kontak" style={{ fontSize: '13px' }}>{item.contact || '-'}</td>
+                      <td data-label="Skor Akhir (Vi)" style={{ textAlign: 'center' }}>
                         <span
                           style={{
                             fontWeight: '800',
@@ -237,7 +237,7 @@ export default function RankingPage() {
                           {item.finalScore.toFixed(4)}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Rekomendasi">
                         <span
                           style={{
                             display: 'inline-block',
@@ -253,7 +253,7 @@ export default function RankingPage() {
                           {badge.label}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Aksi" className="mobile-actions-cell">
                         <div className="table-actions">
                           <button
                             type="button"

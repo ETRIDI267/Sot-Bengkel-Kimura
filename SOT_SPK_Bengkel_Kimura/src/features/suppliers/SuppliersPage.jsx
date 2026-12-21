@@ -181,8 +181,8 @@ export default function SuppliersPage() {
 
       {/* Tabel Data Supplier */}
       {filteredSuppliers.length > 0 ? (
-        <div className="table-container">
-          <table className="data-table">
+        <div className="table-container mobile-card-container">
+          <table className="data-table mobile-card-table">
             <thead>
               <tr>
                 <th style={{ width: '60px' }}>No</th>
@@ -197,18 +197,19 @@ export default function SuppliersPage() {
             <tbody>
               {filteredSuppliers.map((supplier, idx) => (
                 <tr key={supplier.id}>
-                  <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
-                  <td>
+                  <td data-label="No" style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
+                  <td data-label="Kode">
                     <span className="code-pill">{supplier.code}</span>
                   </td>
-                  <td>
+                  <td data-label="Nama Supplier">
                     <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
                       {supplier.name}
                     </div>
                   </td>
-                  <td>{supplier.contact || '-'}</td>
-                  <td>
+                  <td data-label="Kontak">{supplier.contact || '-'}</td>
+                  <td data-label="Alamat">
                     <div
+                      className="mobile-wrap-text"
                       style={{
                         maxWidth: '220px',
                         overflow: 'hidden',
@@ -220,12 +221,12 @@ export default function SuppliersPage() {
                       {supplier.address || '-'}
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Catatan">
                     <span style={{ fontSize: '12.5px', color: 'var(--ink-500)' }}>
                       {supplier.notes || '-'}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Aksi" className="mobile-actions-cell">
                     <div className="table-actions">
                       <button
                         type="button"

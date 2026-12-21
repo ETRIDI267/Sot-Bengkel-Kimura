@@ -80,6 +80,16 @@ export default function LoginPage({ onLoginSuccess, onBackToLanding, authNotice 
         </aside>
 
         <div className="auth-card">
+          <div className="auth-mobile-banner" aria-hidden="true">
+            <div className="auth-mobile-banner-brand">
+              <div className="brand-icon">K</div>
+              <div>
+                <div className="auth-mobile-banner-title">KIMURA SPK</div>
+                <div className="auth-mobile-banner-sub">Bengkel Kimura Motorindo • Metode SAW</div>
+              </div>
+            </div>
+          </div>
+
           <div className="auth-top-bar">
             {onBackToLanding ? (
               <button

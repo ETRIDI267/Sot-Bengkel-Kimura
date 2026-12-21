@@ -209,8 +209,8 @@ export default function CriteriaPage() {
 
       {/* Tabel Data Kriteria */}
       {filteredCriteria.length > 0 ? (
-        <div className="table-container">
-          <table className="data-table">
+        <div className="table-container mobile-card-container">
+          <table className="data-table mobile-card-table">
             <thead>
               <tr>
                 <th style={{ width: '60px' }}>No</th>
@@ -225,16 +225,16 @@ export default function CriteriaPage() {
             <tbody>
               {filteredCriteria.map((criterion, idx) => (
                 <tr key={criterion.id}>
-                  <td style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
-                  <td>
+                  <td data-label="No" style={{ color: 'var(--ink-500)' }}>{idx + 1}</td>
+                  <td data-label="Kode">
                     <span className="code-pill">{criterion.code}</span>
                   </td>
-                  <td>
+                  <td data-label="Nama Kriteria">
                     <div style={{ fontWeight: '600', color: 'var(--ink-950)' }}>
                       {criterion.name}
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Sifat / Tipe">
                     <span
                       className={`badge ${criterion.type === 'benefit' ? 'badge-benefit' : 'badge-cost'
                         }`}
@@ -247,17 +247,17 @@ export default function CriteriaPage() {
                       {criterion.type}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Bobot (%)">
                     <span style={{ fontWeight: '700', color: 'var(--ink-950)' }}>
                       {criterion.weight}%
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Deskripsi">
                     <span style={{ fontSize: '12.5px', color: 'var(--ink-600)' }}>
                       {criterion.description || '-'}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Aksi" className="mobile-actions-cell">
                     <div className="table-actions">
                       <button
                         type="button"
