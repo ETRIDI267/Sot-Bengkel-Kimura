@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { ApiService, API_BASE_URL } from '../services/api';
+import { ApiService, API_BASE_URL, TokenStorage } from '../services/api';
 
 const DataContext = createContext(null);
 
@@ -85,6 +85,10 @@ export function DataProvider({ children }) {
   };
 
   const refreshAllData = useCallback(async () => {
+    if (!TokenStorage.getToken()) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setApiError('');
     try {

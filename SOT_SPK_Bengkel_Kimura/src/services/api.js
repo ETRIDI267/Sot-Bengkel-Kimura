@@ -5,9 +5,10 @@
  * sesuai spesifikasi kimura_spk.postman_collection.json & API_SPECH.md.
  */
 
-const DEFAULT_API_BASE_URL = 'http://localhost:5000/api';
+const DEV_DEFAULT_API_BASE_URL = 'http://localhost:5000/api';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim();
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL
+  RAW_API_BASE_URL || (import.meta.env.DEV ? DEV_DEFAULT_API_BASE_URL : '')
 ).replace(/\/+$/, '');
 
 const TOKEN_KEY = 'kimura_spk_token';
@@ -72,6 +73,12 @@ export class ApiError extends Error {
 }
 
 async function request(endpoint, options = {}) {
+  if (!API_BASE_URL) {
+    throw new ApiError(
+      'Konfigurasi VITE_API_BASE_URL belum diatur untuk lingkungan production.',
+      0
+    );
+  }
   const { method = 'GET', body, headers = {}, auth = false } = options;
   const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 
@@ -143,7 +150,7 @@ export const ApiService = {
     async getAll(query = '') {
       const trimmed = query.trim();
       const qs = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
-      const res = await request(`/suppliers${qs}`, { method: 'GET' });
+      const res = await request(`/suppliers${qs}`, { method: 'GET', auth: true });
       return Array.isArray(res.data) ? res.data : [];
     },
     async create(payload) {
@@ -173,7 +180,7 @@ export const ApiService = {
 
   criteria: {
     async getAll() {
-      const res = await request('/criteria', { method: 'GET' });
+      const res = await request('/criteria', { method: 'GET', auth: true });
       const data = res.data;
       if (Array.isArray(data)) {
         return {
@@ -223,7 +230,7 @@ export const ApiService = {
 
   assessments: {
     async getMatrix() {
-      const res = await request('/assessments/matrix', { method: 'GET' });
+      const res = await request('/assessments/matrix', { method: 'GET', auth: true });
       return res.data || { suppliers: [], criteria: [], matrix: {}, completeness: {} };
     },
     async updateCell(supplierId, criterionId, score) {
@@ -246,14 +253,14 @@ export const ApiService = {
 
   saw: {
     async calculate() {
-      const res = await request('/saw/calculate', { method: 'GET' });
+      const res = await request('/saw/calculate', { method: 'GET', auth: true });
       return res.data;
     }
   },
 
   dashboard: {
     async getSummary() {
-      const res = await request('/dashboard/summary', { method: 'GET' });
+      const res = await request('/dashboard/summary', { method: 'GET', auth: true });
       return res.data;
     }
   },
@@ -261,7 +268,7 @@ export const ApiService = {
   reports: {
     async getRecap(filter = 'all') {
       const qs = `?filter=${encodeURIComponent(filter)}`;
-      const res = await request(`/reports/recap${qs}`, { method: 'GET' });
+      const res = await request(`/reports/recap${qs}`, { method: 'GET', auth: true });
       return res.data;
     }
   }

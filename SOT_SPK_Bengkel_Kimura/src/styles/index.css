@@ -2804,10 +2804,6 @@ p {
 }
 
 @media (max-width: 640px) {
-  .topbar-right .demo-tag {
-    display: none;
-  }
-
   .page-header-title h2 {
     font-size: 20px;
   }

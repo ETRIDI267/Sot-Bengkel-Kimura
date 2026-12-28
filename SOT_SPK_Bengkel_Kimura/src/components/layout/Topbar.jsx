@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconMenu, IconAlert } from '../ui/Icons';
+import { IconMenu } from '../ui/Icons';
 import { NAV_ITEMS } from '../../app/routes';
 
 export default function Topbar({ currentRoute, onToggleSidebar, onNavigate }) {
@@ -38,10 +38,6 @@ export default function Topbar({ currentRoute, onToggleSidebar, onNavigate }) {
             <span>Landing Page</span>
           </button>
         )}
-        <div className="demo-tag" title="Data dan autentikasi dalam tahap prototype">
-          <IconAlert size={14} />
-          <span>Prototype Demo</span>
-        </div>
       </div>
     </header>
   );

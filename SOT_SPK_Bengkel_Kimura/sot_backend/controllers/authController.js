@@ -35,7 +35,10 @@ export async function login(req, res, next) {
       });
     }
 
-    const secret = process.env.JWT_SECRET || 'kimura_spk_jwt_fallback_secret';
+    const secret = process.env.JWT_SECRET;
+    if (!secret || !secret.trim()) {
+      throw new Error('JWT_SECRET belum dikonfigurasi pada environment variable.');
+    }
     const expiresIn = process.env.JWT_EXPIRES_IN || '24h';
 
     const token = jwt.sign(

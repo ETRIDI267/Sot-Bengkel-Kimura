@@ -4,12 +4,12 @@ import {
   updateCell,
   batchSaveMatrix
 } from '../controllers/assessmentController.js';
-import { authenticateToken } from '../middlewares/authMiddleware.js';
+import { authenticateToken, authorizeRoles } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-router.get('/matrix', getMatrix);
-router.put('/cell', authenticateToken, updateCell);
-router.put('/batch', authenticateToken, batchSaveMatrix);
+router.get('/matrix', authenticateToken, getMatrix);
+router.put('/cell', authenticateToken, authorizeRoles('admin'), updateCell);
+router.put('/batch', authenticateToken, authorizeRoles('admin'), batchSaveMatrix);
 
 export default router;

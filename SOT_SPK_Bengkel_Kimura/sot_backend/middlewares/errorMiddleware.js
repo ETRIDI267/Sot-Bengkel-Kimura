@@ -6,13 +6,19 @@ export function notFoundHandler(req, res) {
 }
 
 export function errorHandler(err, req, res, _next) {
-  console.error('[API Error]', err);
+  const isProd = process.env.NODE_ENV === 'production';
+
+  if (isProd) {
+    console.error('[API Error]', err.code || err.name, err.message);
+  } else {
+    console.error('[API Error]', err);
+  }
 
   if (err.code === 'ER_DUP_ENTRY') {
     return res.status(409).json({
       success: false,
       message: 'Data dengan kode atau nilai unik tersebut sudah terdaftar.',
-      error: err.message
+      error: isProd ? undefined : err.message
     });
   }
 
@@ -20,14 +26,16 @@ export function errorHandler(err, req, res, _next) {
     return res.status(400).json({
       success: false,
       message: 'Referensi data relasi tidak valid.',
-      error: err.message
+      error: isProd ? undefined : err.message
     });
   }
 
   const statusCode = err.statusCode || 500;
   return res.status(statusCode).json({
     success: false,
-    message: err.message || 'Terjadi kesalahan internal pada server.',
-    error: process.env.NODE_ENV === 'development' ? err.stack : undefined
+    message: statusCode >= 500 && isProd
+      ? 'Terjadi kesalahan internal pada server.'
+      : err.message || 'Terjadi kesalahan internal pada server.',
+    error: isProd ? undefined : err.stack
   });
 }

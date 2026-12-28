@@ -5,13 +5,13 @@ import {
   updateSupplier,
   deleteSupplier
 } from '../controllers/supplierController.js';
-import { authenticateToken } from '../middlewares/authMiddleware.js';
+import { authenticateToken, authorizeRoles } from '../middlewares/authMiddleware.js';
 
 const router = Router();
 
-router.get('/', getAllSuppliers);
-router.post('/', authenticateToken, createSupplier);
-router.put('/:id', authenticateToken, updateSupplier);
-router.delete('/:id', authenticateToken, deleteSupplier);
+router.get('/', authenticateToken, getAllSuppliers);
+router.post('/', authenticateToken, authorizeRoles('admin'), createSupplier);
+router.put('/:id', authenticateToken, authorizeRoles('admin'), updateSupplier);
+router.delete('/:id', authenticateToken, authorizeRoles('admin'), deleteSupplier);
 
 export default router;
