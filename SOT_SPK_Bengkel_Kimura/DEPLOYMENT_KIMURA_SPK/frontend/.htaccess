@@ -1,0 +1,32 @@
+# KIMURA SPK — Hostinger (LiteSpeed / Apache) Configuration
+# Upload file ini bersama index.html dan folder assets/ ke:
+# domains/kimuraspk.my.id/public_html/
+
+# Nonaktifkan directory listing
+Options -Indexes
+
+# Paksa HTTPS
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Routing SPA fallback (pengaman tambahan selain hash routing #dashboard)
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Blokir akses file tersembunyi (.env, .git, dll.)
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+# Header keamanan dasar
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
